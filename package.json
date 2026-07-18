@@ -1,6 +1,6 @@
 {
   "name": "create-onefold",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Scaffold a new onefold project — zero-dependency TypeScript UI framework.",
   "author": "Md. Zahirul Haque <zahirul.arb@gmail.com>",
   "license": "MIT",
@@ -9,7 +9,8 @@
     "create-onefold": "./src/index.mjs"
   },
   "files": [
-    "src"
+    "src",
+    "README.md"
   ],
   "repository": {
     "type": "git",

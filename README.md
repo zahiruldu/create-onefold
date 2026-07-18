@@ -1,74 +1,59 @@
 # create-onefold
 
-Scaffold a new [onefold](https://github.com/zahiruldu/onefold) project in seconds. Zero configuration required.
+The official project scaffolding tool for [onefold](https://www.npmjs.com/package/onefold).
 
-## Usage
+## Getting Started
 
 ```bash
 npm create onefold@latest my-app
+cd my-app
+npm install
+npm run dev
 ```
 
-Or with npx:
+You can also use npx directly:
 
 ```bash
 npx create-onefold my-app
 ```
 
-Then:
-
-```bash
-cd my-app
-npm install
-npm run dev       # → http://localhost:3000
-npm run build     # → dist/ (deploy anywhere)
-npm run preview   # → http://localhost:4000
-```
-
 ## Templates
-
-Choose a template that fits your project scope:
-
-```bash
-npm create onefold@latest my-app --template <name>
-```
 
 | Template | Description |
 |----------|-------------|
-| `base` | Minimal — single component, no routing. Good for widgets or embedded apps. |
-| `spa` | Single Page App — routing, pages, state management, scoped CSS. **(default)** |
-| `fullstack` | SPA + API layer, forms, i18n, auth guard, HTTP client. |
-| `microfrontend` | Host shell + independent remote widgets with security, Shadow DOM, and CORS dev servers. |
+| `base` | Minimal setup — signals, templates, dev server. |
+| `spa` | Single-page app with routing, pages, and state management. **(default)** |
+| `fullstack` | SPA plus forms, i18n, auth guards, and HTTP client. |
+| `microfrontend` | Host shell with independently-deployed remote widgets and security. |
 
-### base
+```bash
+npm create onefold@latest my-app --template fullstack
+```
 
-A minimal starting point with just signals, templates, and a dev server.
+## Generated Structure
+
+Every template includes:
+
+- TypeScript with `tsconfig.json` pre-configured
+- esbuild-based production build (`build.mjs`)
+- Development server with livereload (`dev.mjs`)
+- onefold as the sole framework dependency
+
+No webpack, no babel, no complex configuration files.
+
+### spa (default)
 
 ```
 src/
-  main.ts           Entry point
-  components/
-    Counter.ts      Example component
-index.html
-style.css
-build.mjs           Production build (esbuild)
-dev.mjs             Dev server + livereload
-```
-
-### spa
-
-Adds client-side routing, multiple pages, state management, and a not-found page.
-
-```
-src/
-  main.ts           App shell with router
+  main.ts             App shell with router
   routes/
-    Home.ts         Home page
-    About.ts        About page
-    NotFound.ts     404 page
+    Home.ts           Home page
+    About.ts          About page
+    NotFound.ts       404 page
   state/
-    app.ts          Application state (signals)
+    app.ts            Application state
   components/
-    Nav.ts          Navigation bar
+    Nav.ts            Navigation bar
 index.html
 style.css
 build.mjs
@@ -77,108 +62,68 @@ dev.mjs
 
 ### fullstack
 
-Full-featured app with auth, forms, i18n, and an HTTP client layer.
-
 ```
 src/
-  main.ts           App shell with auth-guarded routes
+  main.ts             App shell with auth-guarded routes
   routes/
     Home.ts
-    Login.ts        Login form with validation
-    Dashboard.ts    Auth-protected page
-    NotFound.ts
+    Login.ts          Login form with validation
+    Dashboard.ts      Auth-protected page
   state/
-    auth.ts         Auth state (currentUser, authToken)
+    auth.ts           Auth state management
   components/
-    Nav.ts          Navigation with auth-aware links
+    Nav.ts            Auth-aware navigation
   i18n/
-    index.ts        Internationalization setup
-index.html
-style.css
-build.mjs
-dev.mjs
+    index.ts          Internationalization setup
 ```
 
 ### microfrontend
 
-Host shell that loads independently-deployed remote widgets with enterprise security.
-
 ```
 src/
   host/
-    main.ts         Shell — loads remote widgets via loadRemote()
+    main.ts           Shell — loads remotes via loadRemote()
   remotes/
     billing/
-      index.ts      Billing widget (self-contained, scoped CSS)
+      index.ts        Self-contained billing widget
     analytics/
-      index.ts      Analytics widget (self-contained)
+      index.ts        Self-contained analytics widget
   shared/
-    types.ts        Type contracts between host and remotes
-index.html          Host HTML
-style.css           Host global styles
-build.mjs           Builds host + remotes (supports --target for individual)
-dev.mjs             Two servers: host :3000, remotes :3001 (CORS + livereload)
+    types.ts          Type contracts between host and remotes
+build.mjs             Builds host + remotes (supports --target)
+dev.mjs               Host :3000, remotes :3001 with CORS
 ```
 
 ## CLI Options
 
-| Option | Short | Description |
+| Option | Alias | Description |
 |--------|-------|-------------|
-| `--template <name>` | `-t <name>` | Template to use (base, spa, fullstack, microfrontend) |
-| `--help` | `-h` | Show help message |
-| `--version` | `-v` | Show CLI version |
+| `--template <name>` | `-t` | Template to use (base, spa, fullstack, microfrontend) |
+| `--help` | `-h` | Display help |
+| `--version` | `-v` | Display version |
 
-### Examples
+## Scripts
 
-```bash
-# Default (spa template)
-npm create onefold@latest my-app
-
-# Specify template
-npm create onefold@latest my-app --template fullstack
-npm create onefold@latest my-app -t microfrontend
-
-# Scaffold in current directory
-npm create onefold@latest .
-
-# Show help
-npm create onefold@latest --help
-```
-
-## What Gets Generated
-
-Every template includes:
-
-- **TypeScript** — `tsconfig.json` pre-configured
-- **esbuild** — zero-config production bundler (`build.mjs`)
-- **Dev server** — livereload, no external dependencies (`dev.mjs`)
-- **Preview server** — serve production build locally (`preview.mjs`)
-- **onefold** — framework dependency pre-configured in `package.json`
-
-No webpack. No babel. No vite config files. Just `build.mjs` (20 lines) and `dev.mjs` (40 lines) using esbuild directly.
-
-## npm Scripts
-
-Each generated project includes:
+Every generated project includes:
 
 | Script | Description |
 |--------|-------------|
-| `npm run dev` | Start dev server with livereload on port 3000 |
+| `npm run dev` | Development server with livereload (port 3000) |
 | `npm run build` | Production build to `dist/` |
-| `npm run preview` | Serve `dist/` on port 4000 |
+| `npm run preview` | Serve production build (port 4000) |
 
-The microfrontend template adds:
-
-| Script | Description |
-|--------|-------------|
-| `npm run build:host` | Build only the host shell |
-| `npm run build:billing` | Build only the billing remote |
-| `npm run build:analytics` | Build only the analytics remote |
+The microfrontend template additionally provides `build:host`, `build:billing`, and `build:analytics` for independent builds.
 
 ## Requirements
 
 - Node.js 18+
-- npm 7+ (for `npm create` support)
+- npm 7+
+
+## Documentation
+
+- [onefold documentation](https://zahiruldu.github.io/onefold)
+- [onefold on npm](https://www.npmjs.com/package/onefold)
+- [create-onefold on npm](https://www.npmjs.com/package/create-onefold)
 
 ## License
 
