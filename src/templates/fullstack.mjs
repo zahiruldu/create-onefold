@@ -23,7 +23,7 @@ export function generateFullstack(dir, name) {
       build: 'node build.mjs',
       preview: 'node preview.mjs',
     },
-    dependencies: { onefold: '^0.1.0' },
+    dependencies: { onefold: 'latest' },
     devDependencies: { esbuild: '^0.25.11', typescript: '^7.0.0' },
   }, null, 2) + '\n');
 
@@ -33,6 +33,7 @@ export function generateFullstack(dir, name) {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${name}</title>
+ <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -148,6 +149,7 @@ mount(App(), document.getElementById('app')!);
 export function HomePage(): Node {
   return html\`
     <div style=\${{ textAlign: 'center', padding: '48px 0' }}>
+      <img src="/images/logo.svg" alt="onefold" width="64" height="64" style="margin-bottom: 12px" />
       <h1>Welcome</h1>
       <p style=\${{ color: 'var(--muted)' }}>Full-stack onefold template with routing, forms, i18n, and auth.</p>
     </div>

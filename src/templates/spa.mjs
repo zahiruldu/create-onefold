@@ -21,7 +21,7 @@ export function generateSpa(dir, name) {
       build: 'node build.mjs',
       preview: 'node preview.mjs',
     },
-    dependencies: { onefold: '^0.1.0' },
+    dependencies: { onefold: 'latest' },
     devDependencies: { esbuild: '^0.25.11', typescript: '^7.0.0' },
   }, null, 2) + '\n');
 
@@ -31,6 +31,7 @@ export function generateSpa(dir, name) {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${name}</title>
+ <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -114,6 +115,7 @@ export function HomePage(): Node {
   return html\`
     <div class=\${styles.scope}>
       <div class="hero">
+        <img src="/images/logo.svg" alt="onefold" width="64" height="64" style="margin-bottom: 12px" />
         <h1>Welcome</h1>
         <p>Your onefold app is running.</p>
         <div class="counter">

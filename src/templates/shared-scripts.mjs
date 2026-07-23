@@ -19,12 +19,13 @@ const ctx = await context({
   format: 'esm',
   outfile: resolve(devDir, 'app.js'),
   sourcemap: true,
+  define: { '__DEV__': 'true' },
 });
 await ctx.watch();
 copyFileSync(resolve(__dirname, 'style.css'), resolve(devDir, 'style.css'));
 
 const sseClients = new Set();
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.map': 'application/json', '.json': 'application/json' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.map': 'application/json', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff' };
 
 const server = http.createServer((req, res) => {
   const urlPath = (req.url?.split('?')[0] ?? '/');
@@ -40,8 +41,13 @@ const server = http.createServer((req, res) => {
   if (urlPath === '/' || (!extname(urlPath) && urlPath !== '/favicon.ico')) {
     filePath = resolve(__dirname, 'index.html');
   } else {
-    filePath = resolve(devDir, urlPath.slice(1));
-    if (!existsSync(filePath)) filePath = resolve(__dirname, urlPath.slice(1));
+    // Resolution order: public/ → .dev/ → project root
+    const publicPath = resolve(__dirname, 'public', urlPath.slice(1));
+    if (existsSync(publicPath)) { filePath = publicPath; }
+    else {
+      filePath = resolve(devDir, urlPath.slice(1));
+      if (!existsSync(filePath)) filePath = resolve(__dirname, urlPath.slice(1));
+    }
   }
 
   if (!existsSync(filePath)) { res.writeHead(404); res.end('Not found'); return; }

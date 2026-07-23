@@ -10,8 +10,9 @@
  *   npx create-onefold .
  */
 
-import { mkdirSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
-import { resolve, basename, join } from 'node:path';
+import { mkdirSync, writeFileSync, existsSync, readdirSync, copyFileSync } from 'node:fs';
+import { resolve, basename, join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { showHelp, showVersion } from './help.mjs';
 import { generateBase } from './templates/base.mjs';
@@ -105,6 +106,13 @@ console.log(`  Template: ${CYAN}${template}${RESET}\n`);
 mkdirSync(join(targetDir, 'src', 'components'), { recursive: true });
 mkdirSync(join(targetDir, 'src', 'routes'), { recursive: true });
 mkdirSync(join(targetDir, 'src', 'state'), { recursive: true });
+mkdirSync(join(targetDir, 'public', 'images'), { recursive: true });
+
+// Copy logo and favicon from create-onefold/assets/ into the project's public/ folder
+const __cliDir = dirname(fileURLToPath(import.meta.url));
+const assetsDir = resolve(__cliDir, '..', 'assets');
+copyFileSync(join(assetsDir, 'images', 'logo.svg'), join(targetDir, 'public', 'images', 'logo.svg'));
+copyFileSync(join(assetsDir, 'favicon.svg'), join(targetDir, 'public', 'favicon.svg'));
 
 // Generate files based on template
 const generators = { base: generateBase, spa: generateSpa, fullstack: generateFullstack, microfrontend: generateMicrofrontend };
@@ -116,6 +124,8 @@ console.log(`  ${DIM}│   ├── main.ts${RESET}          ${DIM}entry point$
 console.log(`  ${DIM}│   ├── components/${RESET}      ${DIM}UI components${RESET}`);
 console.log(`  ${DIM}│   ├── routes/${RESET}          ${DIM}page routes${RESET}`);
 console.log(`  ${DIM}│   └── state/${RESET}           ${DIM}signals & stores${RESET}`);
+console.log(`  ${DIM}├── public/${RESET}`);
+console.log(`  ${DIM}│   └── images/logo.svg${RESET}  ${DIM}static assets${RESET}`);
 console.log(`  ${DIM}├── index.html${RESET}`);
 console.log(`  ${DIM}├── style.css${RESET}            ${DIM}global styles${RESET}`);
 console.log(`  ${DIM}├── build.mjs${RESET}            ${DIM}production build${RESET}`);

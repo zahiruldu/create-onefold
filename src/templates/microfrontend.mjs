@@ -26,7 +26,7 @@ export function generateMicrofrontend(dir, name) {
       'build:analytics': 'node build.mjs --target=analytics',
       preview: 'node preview.mjs',
     },
-    dependencies: { onefold: '^0.1.0' },
+    dependencies: { onefold: 'latest' },
     devDependencies: { esbuild: '^0.25.11', typescript: '^7.0.0' },
   }, null, 2) + '\n');
 
@@ -36,6 +36,7 @@ export function generateMicrofrontend(dir, name) {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${name} — Microfrontend Shell</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -108,6 +109,7 @@ function App(): Node {
   return html\`
     <div class="shell">
       <div class="shell-header">
+        <img src="/images/logo.svg" alt="onefold" width="48" height="48" style="margin-bottom: 8px" />
         <h1>${name}</h1>
         <p>Microfrontend host shell — loading remote widgets from independent deployments</p>
       </div>
@@ -240,7 +242,7 @@ export type RemoteWidget<P = Record<string, unknown>> = (props: P) => Node;
   // build.mjs — builds host + remotes independently
   writeFileSync(join(dir, 'build.mjs'),
 `import { build } from 'esbuild';
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, cpSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -265,6 +267,10 @@ async function buildRemote(name, entry) {
 if (!target || target === 'host') await buildHost();
 if (!target || target === 'billing') await buildRemote('billing', 'src/remotes/billing/index.ts');
 if (!target || target === 'analytics') await buildRemote('analytics', 'src/remotes/analytics/index.ts');
+
+// Copy public/ assets to dist/
+const publicDir = resolve(__dirname, 'public');
+if (existsSync(publicDir)) cpSync(publicDir, outDir, { recursive: true });
 
 console.log(target ? \`Built → dist/\${target}.js\` : 'Built → dist/ (host + all remotes)');
 `);
@@ -297,7 +303,7 @@ await buildRemotes();
 copyFileSync(resolve(__dirname, 'style.css'), resolve(devDir, 'style.css'));
 
 const sseClients = new Set();
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.map': 'application/json' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.map': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
 
 // Host server (:3000)
 http.createServer((req, res) => {
@@ -308,7 +314,11 @@ http.createServer((req, res) => {
   }
   let filePath;
   if (urlPath === '/' || !extname(urlPath)) filePath = resolve(__dirname, 'index.html');
-  else { filePath = resolve(devDir, urlPath.slice(1)); if (!existsSync(filePath)) filePath = resolve(__dirname, urlPath.slice(1)); }
+  else {
+    const publicPath = resolve(__dirname, 'public', urlPath.slice(1));
+    if (existsSync(publicPath)) filePath = publicPath;
+    else { filePath = resolve(devDir, urlPath.slice(1)); if (!existsSync(filePath)) filePath = resolve(__dirname, urlPath.slice(1)); }
+  }
   if (!existsSync(filePath)) { res.writeHead(404); res.end('Not found'); return; }
   let content = readFileSync(filePath);
   const ext = extname(filePath);

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 export function writeBuildScript(dir) {
   writeFileSync(join(dir, 'build.mjs'), `import { build } from 'esbuild';
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, cpSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -18,6 +18,8 @@ await build({
   outfile: resolve(outDir, 'app.js'),
   minify: true,
   splitting: false,
+  define: { '__DEV__': 'false' },
+  drop: ['debugger'],
 });
 
 copyFileSync(resolve(__dirname, 'index.html'), resolve(outDir, 'index.html'));
@@ -30,7 +32,13 @@ const minified = css
   .trim();
 writeFileSync(resolve(outDir, 'style.css'), minified);
 
-console.log('Built → dist/ (index.html + app.js + style.css)');
+// Copy public/ assets to dist/
+const publicDir = resolve(__dirname, 'public');
+if (existsSync(publicDir)) {
+  cpSync(publicDir, outDir, { recursive: true });
+}
+
+console.log('Built → dist/ (index.html + app.js + style.css + public assets)');
 `);
 }
 

@@ -22,7 +22,7 @@ export function generateBase(dir, name) {
       build: 'node build.mjs',
       preview: 'node preview.mjs',
     },
-    dependencies: { onefold: '^0.1.0' },
+    dependencies: { onefold: 'latest' },
     devDependencies: { esbuild: '^0.25.11', typescript: '^7.0.0' },
   }, null, 2) + '\n');
 
@@ -33,6 +33,7 @@ export function generateBase(dir, name) {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${name}</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -101,6 +102,7 @@ export function App(): Node {
   return html\`
     <div class=\${styles.scope}>
       <div class="app">
+        <img src="/images/logo.svg" alt="onefold" width="80" height="80" style="margin-bottom: 16px" />
         <h1>onefold</h1>
         <p>Zero-dependency TypeScript UI framework</p>
         <div class="counter">
